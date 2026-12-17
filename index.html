@@ -40,4 +40,32 @@
   }, {threshold: 0.08, rootMargin: '0px 0px -20px 0px'});
   elements.forEach(function(el) { if (el.getBoundingClientRect().top >= window.innerHeight) { el.classList.add('reveal-ready'); observer.observe(el); } });
 })();
+</script><style>.bb .grid{grid-template-columns:minmax(0,1fr)} .bb .grid .box{min-width:0;position:relative;transform-origin:center top;will-change:auto}</style><script>
+(function(){
+ const grid=document.querySelector('.bb .grid');
+ const cards=grid ? Array.from(grid.querySelectorAll('.box')) : [];
+ const mq=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let queued=false;
+ function draw(){
+   queued=false;
+   if(mq.matches){ cards.forEach(c=>{c.style.transform='';c.style.zIndex='';}); return; }
+   const rect=grid.getBoundingClientRect();
+   const progress=Math.max(0,Math.min(1,(window.innerHeight*.88-rect.top)/(window.innerHeight*.68)));
+   const base=cards[0].offsetTop;
+   cards.forEach((card,i)=>{
+     const local=Math.max(0,Math.min(1,(progress-i*.09)/.73));
+     const remaining=1-local;
+     const y=(base-card.offsetTop+i*8)*remaining;
+     const angle=(i%2 ? 1.4 : -1.4)*remaining;
+     const scale=1-(i*.012*remaining);
+     card.style.transform=`translateY(${y}px) rotate(${angle}deg) scale(${scale})`;
+     card.style.zIndex=String(cards.length-i);
+   });
+ }
+ function schedule(){if(!queued){queued=true;requestAnimationFrame(draw);}}
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule,{passive:true});
+ mq.addEventListener('change',schedule);
+ draw();
+})();
 </script></body></html>
